@@ -7,7 +7,9 @@
 ## 项目结构
 ```mermaid
 graph LR
-A[a] --> B [b]
+A[code] --> |LLVM Frontend|B[LLVM IR]
+B --> C[LLVM bitcode]
+C --> D[Target Machine Assembly: RISCV]
 ```
 
 ## 实验环境
@@ -123,9 +125,14 @@ main:                                   # @main
 ## LLVM语言规范
 参见[5]
 
+# RISCV Assembly测试
+
+QEMU是一个虚拟化应用程序，在与硬件接轨之前，我们先在Linux上通过QEMU测试RISCV Assembly是否可以运行。
+
 ###### 参考资料
 [1] M. Pandey, S. Sarda. LLVM Cookbook  
 [2] sifive/riscv-llvm, https://github.com/sifive/riscv-llvm   
 [3] Building LLVM with CMake, https://llvm.org/docs/CMake.html  
 [4] Writing an LLVM Backend https://llvm.org/docs/WritingAnLLVMBackend.html  
-[5] LLVM Language Reference Manual https://llvm.org/docs/LangRef.html
+[5] LLVM Language Reference Manual https://llvm.org/docs/LangRef.html  
+[6] QEMU简介 https://www.ibm.com/developerworks/cn/linux/l-qemu/index.html
