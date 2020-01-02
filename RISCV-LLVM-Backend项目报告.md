@@ -31,12 +31,14 @@ $ sudo apt-get -y install \
 >  grep sed gawk python bc \
 >  zlib1g-dev libexpat1-dev libmpc-dev \
 >  libglib2.0-dev libfdt-dev libpixman-1-dev 
-```2w
+```
 注意这里cmake的最低版本需要3.4.3[3].
 
 ### 1.3.1 尝试编译到本机ASM
 在交叉编译LLVM/Clang的过程中，`LLVM_TARGET_ARCH`这一选项默认为`host`, 即编译到本机ASM。我们先尝试编译到本机ASM并运行。
+
 测试代码 ``hello.c``:
+
 ```c
 #include <stdio.h>
 
@@ -45,11 +47,15 @@ int main(){
   return 0;
 }     
 ```
+
 使用clang编译，执行命令
+
 ```bash
 $ clang -O3 hello.c -c -S -o hello.bc
 ```
+
 编译结果如下。
+
 ```asm
 	.text
 	.file	"hello.c"
@@ -109,100 +115,6 @@ attributes #1 = { "disable-tail-calls"="false" "less-precise-fpmad"="false" "no-
 !llvm.ident = !{!0}
 
 !0 = !{!"clang version 3.8.0-2ubuntu4 (tags/RELEASE_380/final)"}
-
-```
-
-### 1.3.3 交叉编译目标语言为RISCV的LLVM/Clang
-```bash
-$ mkdir build
-$ cd build
-$ cmake -G Ninja -DLLVM_ENABLE_PROJECTS=clang -LLVM_TARGET_ARCH=RISCV ../llvm
-$ ninja
-$ ninja check-all
-```
-运行结果如下
-```bash
-[168/619] cd /home/dae/llvm-riscv-back...b /usr/bin/python -m unittest discover
-..............................s......s.s.......s...s...........................................................s..............
-----------------------------------------------------------------------
-Ran 126 tests in 2.049s
-
-OK (skipped=6)
-[618/619] Running all regression tests
-llvm-lit: /home/dae/llvm-riscv-backend/llvm/utils/lit/lit/llvm/config.py:342: note: using clang: /home/dae/llvm-riscv-backend/build/bin/clang
-llvm-lit: /home/dae/llvm-riscv-backend/build/utils/lit/tests/lit.cfg:80: warning: Setting a timeout per test not supported. Requires the Python psutil module but it could not be found. Try installing it via pip or via your operating system's package manager. Some tests will be skipped and the --timeout command line argument will not work.
-                     -- Testing: 51561 tests, 4 workers --                      
-
-Testing Time: 1280.57s
-  Expected Passes    : 50173
-  Expected Failures  : 165
-  Unsupported Tests  : 1223
-
-1 warning(s) in tests
-
-```
-测试clang编译：
-```bash
-$ clang -O3 hello.c -c -S -o hello.bc
-```
-输出结果如下：
-```asm
-	.text
-	.file	"hello.c"
-	.globl	main                    # -- Begin function main
-	.p2align	4, 0x90
-	.type	main,@function
-main:                                   # @main
-	.cfi_startproc
-# %bb.0:
-	pushq	%rax
-	.cfi_def_cfa_offset 16
-	movl	$.Lstr, %edi
-	callq	puts
-	xorl	%eax, %eax
-	popq	%rcx
-	.cfi_def_cfa_offset 8
-	retq
-.Lfunc_end0:
-	.size	main, .Lfunc_end0-main
-	.cfi_endproc
-                                        # -- End function
-	.type	.Lstr,@object           # @str
-	.section	.rodata.str1.1,"aMS",@progbits,1
-.Lstr:
-	.asciz	"Hello RISCV!"
-	.size	.Lstr, 13
-
-	.ident	"clang version 10.0.0 (https://github.com/DailinH/llvm-riscv-backend.git 4164be7206d740b77b5a7b4b2f859ed122d08c10)"
-	.section	".note.GNU-stack","",@progbits
-	.addrsig
-
-```
-
-生成的中间IR如下：
-```asm
-; ModuleID = 'hello.c'
-source_filename = "hello.c"
-target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
-target triple = "x86_64-unknown-linux-gnu"
-
-@str = private unnamed_addr constant [13 x i8] c"Hello RISCV!\00", align 1
-; Function Attrs: nofree nounwind uwtable
-define dso_local i32 @main() local_unnamed_addr #0 {
-  %1 = tail call i32 @puts(i8* nonnull dereferenceable(1) getelementptr inbounds ([13 x i8], [13 x i8]* @str, i64 0, i64 0))
-  ret i32 0
-}
-; Function Attrs: nofree nounwind
-declare i32 @puts(i8* nocapture readonly) local_unnamed_addr #1
-
-attributes #0 = { nofree nounwind uwtable "correctly-rounded-divide-sqrt-fp-math"="false" "disable-tail-calls"="false" "frame-pointer"="none" "less-precise-fpmad"="false" "min-legal-vector-width"="0" "no-infs-fp-math"="false" "no-jump-tables"="false" "no-nans-fp-math"="false" "no-signed-zeros-fp-math"="false" "no-trapping-math"="false" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "unsafe-fp-math"="false" "use-soft-float"="false" }
-attributes #1 = { nofree nounwind }
-
-!llvm.module.flags = !{!0}
-!llvm.ident = !{!1}
-
-!0 = !{i32 1, !"wchar_size", i32 4}
-!1 = !{!"clang version 10.0.0 (https://github.com/DailinH/llvm-riscv-backend.git 4164be7206d740b77b5a7b4b2f859ed122d08c10)"}
 
 ```
 
@@ -300,6 +212,7 @@ extern "C" void LLVMInitializeRISCVAsmPrinter() {
 在`RISCVRegisterInfo.h/cpp/td`中，我们需要定义寄存器数据分配和交互的信息，还需要定义寄存器类以为同类操作的寄存器分类。
 
 1. 定义寄存器和寄存器类
+
 我们在`RISCVRegisterInfo.td`中定义寄存器。寄存器的基类为
 ```c++
 class Register<string n> {
@@ -315,10 +228,11 @@ class Register<string n> {
 ```
 在这里，RISCV定义了基类RISCV寄存器、基类RISCV32bit寄存器、基类RISCV64bit寄存器。其中，RISCV64bit寄存器是在32bit寄存器的基础上进行的扩展。与此同时，我们定义了32个整数寄存器。利用以上信息，TableGen自动生成RISCVGenRegister.inc文件
 
-2. TableGen
+2. TableGen[12]
+
+TableGen的语法基于C++模板，主要包括**类**和**定义**两个部分，统称为**记录**。 细节规定见[12].
 
 3. 实现TargetRegisterInfo的子类
-
 
 ### 2.3.4 Instruction Set
 LLVM在编译过程中，会先将LLVM IR转换为SelectionDAG, 节点类型为SDNode.每个节点有操作码（opcode）, 操作符（operands）,类型限制（type requirements）, 以及操作特性（operation properties），详见`include/llvm/CodeGen/SelectionDAGNodes.h`.
@@ -327,7 +241,9 @@ TableGen主要从Target.td, TargetSelectionDAG.td, RISCVInstrFormats.td, RISCVIn
 
 在RISCVInstrInfo.td中，我们需要描述由目标机支持的机器指令。RISCVInstrInfo中有一个RISCVInstrDescriptor数组，每个元素描述一个指令。对指令的描述需要包括操作吗助记符、操作符数量、寄存器描述和使用、与目标机无关的性质、与目标机相关的性质。
 
-对于RVC来说，作为扩展指令集，Target Machine、Target Registration, Register Set几乎不需要改动。
+对于RVC来说，作为扩展指令集，Target Machine、Target Registration, Register Set几乎不需要改动。因此主要需要关注的是RISCVInstrInfoC.td文件和RISCVFormatsC.td文件。
+
+RISCVFormatsC.td文件中需要描述八种指令格式： CR(Register), CI(Immediate), CSS(Stack-relative Store), CIW(Wide Immediate), CL(Load), CS(Store), CB(Branch) and CJ(Jump). 
 
 
 ### 2.3.5 Instruction Selector
@@ -337,14 +253,105 @@ TableGen主要从Target.td, TargetSelectionDAG.td, RISCVInstrFormats.td, RISCVIn
 2. 函数声明约定
 
 ### 2.3.6 Assembly Printer
+Assembly Printer输出最终的asm结果。
 
-### 2.3.7 Subtarget Support
 
-### 2.3.8 JIT Support
+# 3 RISCV Assembly编译
 
-# 3 RISCV Assembly测试
+```bash
+$ mkdir build
+$ cd build
+$ cmake -G Ninja -DLLVM_ENABLE_PROJECTS=clang -LLVM_TARGET_ARCH=RISCV ../llvm
+$ ninja
+$ ninja check-all
+```
 
-QEMU是一个虚拟化应用程序，在与硬件接轨之前，我们先在Linux上通过QEMU测试RISCV Assembly是否可以运行。
+运行结果如下:
+
+```bash
+[168/619] cd /home/dae/llvm-riscv-back...b /usr/bin/python -m unittest discover
+..............................s......s.s.......s...s...........................................................s..............
+----------------------------------------------------------------------
+Ran 126 tests in 2.049s
+
+OK (skipped=6)
+[618/619] Running all regression tests
+llvm-lit: /home/dae/llvm-riscv-backend/llvm/utils/lit/lit/llvm/config.py:342: note: using clang: /home/dae/llvm-riscv-backend/build/bin/clang
+llvm-lit: /home/dae/llvm-riscv-backend/build/utils/lit/tests/lit.cfg:80: warning: Setting a timeout per test not supported. Requires the Python psutil module but it could not be found. Try installing it via pip or via your operating system's package manager. Some tests will be skipped and the --timeout command line argument will not work.
+                     -- Testing: 51561 tests, 4 workers --                      
+
+Testing Time: 1280.57s
+  Expected Passes    : 50173
+  Expected Failures  : 165
+  Unsupported Tests  : 1223
+
+1 warning(s) in tests
+
+```
+测试clang编译：
+```bash
+$ clang -O3 hello.c -c -S -o hello.bc
+```
+输出结果如下：
+```asm
+	.text
+	.file	"hello.c"
+	.globl	main                    # -- Begin function main
+	.p2align	4, 0x90
+	.type	main,@function
+main:                                   # @main
+	.cfi_startproc
+# %bb.0:
+	pushq	%rax
+	.cfi_def_cfa_offset 16
+	movl	$.Lstr, %edi
+	callq	puts
+	xorl	%eax, %eax
+	popq	%rcx
+	.cfi_def_cfa_offset 8
+	retq
+.Lfunc_end0:
+	.size	main, .Lfunc_end0-main
+	.cfi_endproc
+                                        # -- End function
+	.type	.Lstr,@object           # @str
+	.section	.rodata.str1.1,"aMS",@progbits,1
+.Lstr:
+	.asciz	"Hello RISCV!"
+	.size	.Lstr, 13
+
+	.ident	"clang version 10.0.0 (https://github.com/DailinH/llvm-riscv-backend.git 4164be7206d740b77b5a7b4b2f859ed122d08c10)"
+	.section	".note.GNU-stack","",@progbits
+	.addrsig
+
+```
+
+生成的中间IR如下：
+```asm
+; ModuleID = 'hello.c'
+source_filename = "hello.c"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-linux-gnu"
+
+@str = private unnamed_addr constant [13 x i8] c"Hello RISCV!\00", align 1
+; Function Attrs: nofree nounwind uwtable
+define dso_local i32 @main() local_unnamed_addr #0 {
+  %1 = tail call i32 @puts(i8* nonnull dereferenceable(1) getelementptr inbounds ([13 x i8], [13 x i8]* @str, i64 0, i64 0))
+  ret i32 0
+}
+; Function Attrs: nofree nounwind
+declare i32 @puts(i8* nocapture readonly) local_unnamed_addr #1
+
+attributes #0 = { nofree nounwind uwtable "correctly-rounded-divide-sqrt-fp-math"="false" "disable-tail-calls"="false" "frame-pointer"="none" "less-precise-fpmad"="false" "min-legal-vector-width"="0" "no-infs-fp-math"="false" "no-jump-tables"="false" "no-nans-fp-math"="false" "no-signed-zeros-fp-math"="false" "no-trapping-math"="false" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "unsafe-fp-math"="false" "use-soft-float"="false" }
+attributes #1 = { nofree nounwind }
+
+!llvm.module.flags = !{!0}
+!llvm.ident = !{!1}
+
+!0 = !{i32 1, !"wchar_size", i32 4}
+!1 = !{!"clang version 10.0.0 (https://github.com/DailinH/llvm-riscv-backend.git 4164be7206d740b77b5a7b4b2f859ed122d08c10)"}
+
+```
 
 ###### 参考资料
 [1] M. Pandey, S. Sarda. LLVM Cookbook  
@@ -359,3 +366,4 @@ QEMU是一个虚拟化应用程序，在与硬件接轨之前，我们先在Linu
 [10] SelectionDAG Instruction Selection Process https://llvm.org/docs/CodeGenerator.html#selectiondag-process
 [11] The RISC-V Instruction Set Manual
 Volume I: User-Level ISA https://content.riscv.org/wp-content/uploads/2017/05/riscv-spec-v2.2.pdf
+[12] TableGen https://llvm.org/docs/TableGen/index.html
